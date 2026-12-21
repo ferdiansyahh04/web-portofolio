@@ -4,6 +4,15 @@ import { ArrowRight } from 'lucide-react';
 
 const projects = [
   {
+    id: 4,
+    title: 'black.store69',
+    role: 'Fullstack Developer',
+    tech: 'Next.js, TypeScript, SQLite, QRIS, Digiflazz API',
+    description: 'A digital-products storefront for game top-ups, prepaid credit and data packages, and electricity and water bills. Features QRIS checkout, automatic fulfillment through a supplier API, order tracking, WhatsApp notifications, and an admin dashboard.',
+    link: 'https://blackstore69.web.id',
+    image: 'blackstore69.png',
+  },
+  {
     id: 1,
     title: 'Posiva',
     role: 'Fullstack Developer',
@@ -67,7 +76,7 @@ export default function ProjectReveal() {
       >
         <div>
           <h2 className="text-4xl md:text-7xl font-black tracking-tighter text-white uppercase">Selected Works</h2>
-          <p className="text-[var(--accent)] font-mono mt-4">["SaaS_POS", "Booking_Systems", "E_Commerce"]</p>
+          <p className="text-[var(--accent)] font-mono mt-4">["SaaS_POS", "Booking_Systems", "E_Commerce", "Digital_Store"]</p>
         </div>
       </motion.div>
 
@@ -96,7 +105,8 @@ export default function ProjectReveal() {
                     color: activeProject === project.id ? 'var(--accent)' : 'transparent',
                     WebkitTextStrokeColor: activeProject === project.id ? 'var(--accent)' : 'rgba(255,255,255,0.3)'
                   }}>
-                  {project.title}
+                  {/* Allow long dotted names (black.store69) to wrap after the dot */}
+                  {project.title.replace('.', '.\u200B')}
                 </h3>
                 <p className={`text-lg text-white/60 transition-all duration-500 ${activeProject === project.id ? 'opacity-100 translate-x-4' : 'opacity-0'}`}>
                   {project.description}

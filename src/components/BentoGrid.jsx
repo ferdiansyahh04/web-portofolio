@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Terminal, Server, Shield, Code, Cpu, Database } from 'lucide-react';
+import { Server, Shield, Cpu, Database } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 
 const TechGrid = () => {
@@ -50,7 +50,7 @@ const InteractiveTerminal = () => {
       const cmd = input.trim().toLowerCase();
       const newHistory = [...history, { type: 'input', content: `root@rizky:~# ${input}` }];
 
-      let output = '';
+      let output;
       switch (cmd) {
         case 'help':
           output = 'Available commands: help, about, skills, contact, clear, date';

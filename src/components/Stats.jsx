@@ -1,7 +1,7 @@
-import { motion, useInView } from 'framer-motion';
+import { useInView } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
 
-const StatItem = ({ label, value, suffix, delay }) => {
+const StatItem = ({ label, value, suffix }) => {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
@@ -39,10 +39,10 @@ const StatItem = ({ label, value, suffix, delay }) => {
 export default function Stats() {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
-      <StatItem label="Uptime" value="99" suffix=".9%" delay={0} />
-      <StatItem label="Servers Managed" value="50" suffix="+" delay={0.1} />
-      <StatItem label="Projects Done" value="12" suffix="+" delay={0.2} />
-      <StatItem label="Years Exp" value="6" suffix="+" delay={0.3} />
+      <StatItem label="Uptime" value="99" suffix=".9%" />
+      <StatItem label="Servers Managed" value="50" suffix="+" />
+      <StatItem label="Projects Done" value="12" suffix="+" />
+      <StatItem label="Years Exp" value="6" suffix="+" />
     </div>
   );
 }

@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { ArrowRight, Download } from 'lucide-react';
 import BlurText from './components/BlurText';
 import TextPressure from './components/TextPressure';
-import NetworkBackground from './components/NetworkBackground';
 import CustomCursor from './components/CustomCursor';
 import Typewriter from './components/Typewriter';
 import MagneticButton from './components/MagneticButton';
@@ -12,7 +11,12 @@ import ExperienceTimeline from './components/ExperienceTimeline';
 import Certifications from './components/Certifications';
 import Preloader from './components/Preloader';
 import Stats from './components/Stats';
-import AIChat from './components/AIChat';
+
+// The three.js background is the heaviest part of the app, so it is split out of
+// the main bundle. The import starts at module load, so it downloads in parallel
+// while the Preloader is on screen.
+const networkBackgroundImport = import('./components/NetworkBackground');
+const NetworkBackground = lazy(() => networkBackgroundImport);
 
 const scrollToSection = (id) => {
   const el = document.getElementById(id);
@@ -33,7 +37,9 @@ function App() {
       <CustomCursor />
       
       {/* 3D WebGL Background */}
-      <NetworkBackground />
+      <Suspense fallback={null}>
+        <NetworkBackground />
+      </Suspense>
 
       {/* Navigation */}
       <nav className="fixed w-full top-0 z-50 py-4 px-6 md:px-12 flex justify-between items-center backdrop-blur-md bg-black/20 border-b border-white/5">
@@ -118,7 +124,8 @@ function App() {
               className="px-6 md:px-8 py-3 md:py-4 bg-white/5 border border-[#ccff00]/30 font-bold rounded-full hover:bg-[#ccff00]/10 transition-colors text-[#ccff00] flex items-center gap-2 text-sm md:text-base"
               onClick={() => {
                 const link = document.createElement('a');
-                link.href = '/cv.pdf';
+                // BASE_URL is '/web-portofolio/' on GitHub Pages and '/' on Vercel
+                link.href = `${import.meta.env.BASE_URL}cv.pdf`;
                 link.download = 'Rizky-Ferdiansyah-CV.pdf';
                 document.body.appendChild(link);
                 link.click();
@@ -186,9 +193,6 @@ function App() {
         </footer>
       </div>
       )}
-
-      {/* AI Chatbot — DataByte AI integration */}
-      {!isLoading && <AIChat />}
     </>
   );
 }
