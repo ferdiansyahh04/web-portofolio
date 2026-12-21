@@ -1,19 +1,20 @@
-import { useRef, useMemo, useCallback } from 'react';
+import { useRef, useCallback } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Points, PointMaterial } from '@react-three/drei';
-import * as THREE from 'three';
+
+const PARTICLE_COUNT = 300;
+
+// Generated once at module load, outside render, so re-renders stay pure.
+const positions = (() => {
+  const pos = new Float32Array(PARTICLE_COUNT * 3);
+  for (let i = 0; i < PARTICLE_COUNT * 3; i++) {
+    pos[i] = (Math.random() - 0.5) * 30;
+  }
+  return pos;
+})();
 
 function ParticleNetwork() {
   const ref = useRef();
-  const count = 300;
-  
-  const positions = useMemo(() => {
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count * 3; i++) {
-      pos[i] = (Math.random() - 0.5) * 30;
-    }
-    return pos;
-  }, [count]);
 
   useFrame((state) => {
     if (!ref.current) return;

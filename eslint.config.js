@@ -19,8 +19,8 @@ export default defineConfig([
     },
   },
   {
-    // Vercel serverless functions run on Node.js, not browser
-    files: ['api/**/*.{js,mjs}'],
+    // Build configs run on Node.js, not browser
+    files: ['vite.config.js', 'eslint.config.js'],
     languageOptions: {
       globals: globals.node,
     },
