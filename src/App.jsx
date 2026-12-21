@@ -124,7 +124,8 @@ function App() {
               className="px-6 md:px-8 py-3 md:py-4 bg-white/5 border border-[#ccff00]/30 font-bold rounded-full hover:bg-[#ccff00]/10 transition-colors text-[#ccff00] flex items-center gap-2 text-sm md:text-base"
               onClick={() => {
                 const link = document.createElement('a');
-                link.href = '/cv.pdf';
+                // BASE_URL is '/web-portofolio/' on GitHub Pages and '/' on Vercel
+                link.href = `${import.meta.env.BASE_URL}cv.pdf`;
                 link.download = 'Rizky-Ferdiansyah-CV.pdf';
                 document.body.appendChild(link);
                 link.click();
