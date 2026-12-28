@@ -28,3 +28,7 @@ dist-ssr
 .env.local
 .env.*.local
 .vercel
+
+# Blender output that is not used directly
+blender/kit.glb
+*.blend1
