@@ -1,200 +1,156 @@
-import { useState, lazy, Suspense } from 'react';
-import { ArrowRight, Download } from 'lucide-react';
-import BlurText from './components/BlurText';
-import TextPressure from './components/TextPressure';
-import CustomCursor from './components/CustomCursor';
-import Typewriter from './components/Typewriter';
-import MagneticButton from './components/MagneticButton';
-import BentoGrid from './components/BentoGrid';
-import ProjectReveal from './components/ProjectReveal';
-import ExperienceTimeline from './components/ExperienceTimeline';
-import Certifications from './components/Certifications';
-import Preloader from './components/Preloader';
-import Stats from './components/Stats';
+import { useEffect, useMemo, useReducer, useState } from 'react';
+import { CV, EDUCATION, JOBS, PROJECTS, STATS } from './content';
+import { initialNetwork, networkReducer } from './network';
+import { WELCOME } from './terminal';
+import ServerRoom from './scene/ServerRoom';
+import Network from './sections/Network';
+import Experience from './sections/Experience';
+import Skills from './sections/Skills';
+import Contact from './sections/Contact';
 
-// The three.js background is the heaviest part of the app, so it is split out of
-// the main bundle. The import starts at module load, so it downloads in parallel
-// while the Preloader is on screen.
-const networkBackgroundImport = import('./components/NetworkBackground');
-const NetworkBackground = lazy(() => networkBackgroundImport);
+const NAV = [
+  ['#jaringan', 'Jaringan'],
+  ['#pengalaman', 'Pengalaman'],
+  ['#keahlian', 'Keahlian'],
+  ['#proyek', 'Proyek'],
+  ['#tentang', 'Tentang'],
+  ['#kontak', 'Kontak'],
+];
 
-const scrollToSection = (id) => {
-  const el = document.getElementById(id);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-};
-
-function App() {
-  const [isLoading, setIsLoading] = useState(true);
-
+function Header({ dark, onToggleLamp }) {
+  const [open, setOpen] = useState(false);
   return (
-    <>
-      <Preloader onComplete={() => setIsLoading(false)} />
-      
-      {!isLoading && (
-        <div className="min-h-screen bg-[#0a0a0a] text-[#fafafa] selection:bg-[#00e5ff] selection:text-black font-sans relative overflow-hidden">
-      <CustomCursor />
-      
-      {/* 3D WebGL Background */}
-      <Suspense fallback={null}>
-        <NetworkBackground />
-      </Suspense>
-
-      {/* Navigation */}
-      <nav className="fixed w-full top-0 z-50 py-4 px-6 md:px-12 flex justify-between items-center backdrop-blur-md bg-black/20 border-b border-white/5">
-        <div
-          className="relative w-32 md:w-48 h-8 md:h-12 pointer-events-auto cursor-pointer flex items-center"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          <TextPressure
-            text="PORTFOLIO"
-            flex={true}
-            alpha={false}
-            stroke={false}
-            width={true}
-            weight={true}
-            italic={true}
-            textColor="#ccff00"
-            strokeColor="#ff0000"
-            minFontSize={24}
-          />
-        </div>
-        <ul className="flex gap-4 md:gap-8 text-[10px] md:text-sm font-medium opacity-70">
-          <li 
-            className="hover:opacity-100 hover:text-[#ccff00] cursor-pointer transition-colors uppercase tracking-widest"
-            onClick={() => scrollToSection('projects')}
-          >
-            Work
-          </li>
-          <li 
-            className="hover:opacity-100 hover:text-[#ccff00] cursor-pointer transition-colors uppercase tracking-widest"
-            onClick={() => scrollToSection('about')}
-          >
-            About
-          </li>
-          <li 
-            className="hover:opacity-100 hover:text-[#ccff00] cursor-pointer transition-colors uppercase tracking-widest"
-            onClick={() => scrollToSection('contact')}
-          >
-            Contact
-          </li>
-        </ul>
+    <header>
+      <a className="brand" href="#awal">
+        Rizky <span>Ferdiansyah</span>
+      </a>
+      <button className="button menu" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>
+        Menu
+      </button>
+      <nav id="nav" className={open ? 'open' : undefined} onClick={() => setOpen(false)}>
+        {NAV.map(([href, text]) => (
+          <a key={href} href={href}>
+            {text}
+          </a>
+        ))}
       </nav>
-
-      {/* Hero Section */}
-      <section id="hero" className="min-h-screen flex flex-col justify-center items-start px-6 md:px-24 py-24 relative z-10">
-        <div className="backdrop-blur-md bg-black/10 p-6 md:p-12 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden group w-full max-w-5xl">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#ccff00]/5 to-[#00e5ff]/5 pointer-events-none" />
-          
-          <BlurText
-            text="Hi, I'm Rizky Ferdiansyah"
-            delay={100}
-            animateBy="words"
-            direction="bottom"
-            className="text-xl md:text-4xl text-[#ccff00] font-medium tracking-wide mb-4 md:mb-6 drop-shadow-md"
-          />
-          
-          <div className="text-3xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-tight mb-6 md:mb-8 min-h-[4em] md:min-h-[3em] text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-500">
-            <Typewriter 
-              texts={['System & Network Administrator', 'Full-Stack Web Developer']} 
-              delay={80} 
-              pause={3000} 
-            />
-          </div>
-          
-          <p className="max-w-xl text-base md:text-lg opacity-80 font-light mt-4 mb-10 md:mb-12 text-[#e2e8f0]">
-            Building robust infrastructure systems, automation solutions, and interactive web experiences.
-          </p>
-          
-          <div className="flex flex-wrap items-center justify-start w-fit relative z-20 gap-4 md:gap-6">
-            <MagneticButton
-              className="px-6 md:px-8 py-3 md:py-4 bg-gradient-to-r from-[#ccff00] to-[#00e5ff] text-[#0a0a0a] font-bold rounded-full hover:scale-105 transition-transform shadow-[0_0_20px_rgba(204,255,0,0.3)] flex items-center gap-2 text-sm md:text-base"
-              onClick={() => scrollToSection('projects')}
-            >
-              View Projects <ArrowRight className="w-4 md:w-5 h-4 md:h-5" />
-            </MagneticButton>
-            <MagneticButton
-              className="px-6 md:px-8 py-3 md:py-4 bg-transparent border border-white/20 font-bold rounded-full hover:bg-white/10 transition-colors text-white text-sm md:text-base"
-              onClick={() => scrollToSection('contact')}
-            >
-              Contact
-            </MagneticButton>
-            <MagneticButton
-              className="px-6 md:px-8 py-3 md:py-4 bg-white/5 border border-[#ccff00]/30 font-bold rounded-full hover:bg-[#ccff00]/10 transition-colors text-[#ccff00] flex items-center gap-2 text-sm md:text-base"
-              onClick={() => {
-                const link = document.createElement('a');
-                // BASE_URL is '/web-portofolio/' on GitHub Pages and '/' on Vercel
-                link.href = `${import.meta.env.BASE_URL}cv.pdf`;
-                link.download = 'Rizky-Ferdiansyah-CV.pdf';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              }}
-            >
-              <Download className="w-4 md:w-5 h-4 md:h-5" /> CV
-            </MagneticButton>
-          </div>
-        </div>
-      </section>
-
-        <div className="px-8 md:px-24 max-w-7xl mx-auto -mt-12 mb-24 relative z-20">
-          <Stats />
-        </div>
-
-        {/* The Hybrid Engineer (Bento Grid) */}
-        <BentoGrid />
-
-      {/* Selected Works (Interactive Image Reveal) */}
-      <ProjectReveal />
-
-      {/* Experience Timeline */}
-      <ExperienceTimeline />
-
-      {/* Certifications & Education */}
-      <Certifications />
-
-      {/* The Grand Footer / Contact */}
-      <footer id="contact" className="h-[80vh] flex flex-col justify-end px-8 md:px-24 pb-16 border-t border-white/5 relative z-10 bg-[#0a0a0a]/80 backdrop-blur-xl">
-        <div className="flex justify-between items-end w-full">
-          <div className="w-full">
-            <p className="text-[#00e5ff] font-mono mb-4 text-xl">Let's build something epic.</p>
-            <a 
-              href="mailto:ferdiansyahh670@gmail.com"
-              className="block text-[12vw] leading-[0.8] font-black tracking-tighter text-white hover:text-[#ccff00] transition-colors duration-500 cursor-pointer mb-8 no-underline"
-            >
-              LET'S TALK.
-            </a>
-          </div>
-        </div>
-        
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center pt-8 border-t border-white/10 w-full gap-8">
-          <div className="text-white/50 font-mono text-sm">
-            &copy; 2026 Rizky Ferdiansyah.
-          </div>
-          <div className="flex flex-wrap gap-4 md:gap-6">
-            <a href="https://github.com/ferdiansyahh04" target="_blank" rel="noopener noreferrer">
-              <MagneticButton className="px-6 py-3 bg-white/5 rounded-full hover:bg-[#ccff00] hover:text-black transition-colors font-bold text-sm md:text-base text-white">
-                GitHub
-              </MagneticButton>
-            </a>
-            <a href="https://www.linkedin.com/in/rizky-ferdiansyah/" target="_blank" rel="noopener noreferrer">
-              <MagneticButton className="px-6 py-3 bg-white/5 rounded-full hover:bg-[#ccff00] hover:text-black transition-colors font-bold text-sm md:text-base text-white">
-                LinkedIn
-              </MagneticButton>
-            </a>
-            <a href="mailto:ferdiansyahh670@gmail.com">
-              <MagneticButton className="px-6 py-3 bg-[#ccff00] text-black rounded-full hover:bg-white transition-colors font-bold text-sm md:text-base">
-                Email Me
-              </MagneticButton>
-            </a>
-          </div>
-        </div>
-        </footer>
-      </div>
-      )}
-    </>
+      <button className="button" onClick={onToggleLamp}>
+        {dark ? 'Nyalakan' : 'Matikan'} lampu
+      </button>
+    </header>
   );
 }
 
-export default App;
+// The scene has one camera station per <section>, in this order
+// (STATIONS in scene/createScene.js). Keep the two in step.
+export default function App() {
+  const [network, dispatch] = useReducer(networkReducer, initialNetwork);
+  const [dark, setDark] = useState(false);
+  const [openJob, setOpenJob] = useState(JOBS.length - 1);
+  const [hoverJob, setHoverJob] = useState(-1);
+  const [skill, setSkill] = useState(null);
+  const [hoverSkill, setHoverSkill] = useState(null);
+  const [lines, setLines] = useState(WELCOME);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0f0a' : '#c9f227');
+  }, [dark]);
+
+  const sceneState = useMemo(
+    () => ({
+      up: network.up,
+      route: network.route,
+      dark,
+      openJob,
+      job: hoverJob >= 0 ? hoverJob : openJob,
+      skill: hoverSkill ?? skill,
+      lines,
+    }),
+    [network, dark, openJob, hoverJob, skill, hoverSkill, lines],
+  );
+  const [toggleLink] = useState(() => (link) => dispatch({ type: 'toggle', link }));
+
+  return (
+    <>
+      <Header dark={dark} onToggleLamp={() => setDark(!dark)} />
+      <ServerRoom state={sceneState} onToggleLink={toggleLink} />
+
+      <main>
+        <section id="awal">
+          <div>
+            <h1>Rizky Ferdiansyah</h1>
+            <p className="role">System &amp; Network Administrator, Full-Stack Web Developer</p>
+            <p>
+              Saya menjaga server tetap hidup, lalu membangun aplikasi yang berjalan di atasnya. Ini ruang server saya. Silakan masuk, dan
+              coba rusak jaringannya.
+            </p>
+            <div className="row">
+              <a className="button solid" href="#jaringan">
+                Rusak jaringannya
+              </a>
+              <a className="button" href="#proyek">
+                Lihat proyek
+              </a>
+              <a className="button" href={CV} download="Rizky-Ferdiansyah-CV.pdf">
+                Unduh CV
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <Network network={network} dispatch={dispatch} />
+        <Experience openJob={openJob} onOpen={setOpenJob} onHover={setHoverJob} />
+        <Skills skill={skill} onPick={setSkill} onHover={setHoverSkill} />
+
+        {PROJECTS.map((project, i) => (
+          <section key={project.name} id={i === 0 ? 'proyek' : undefined}>
+            <div>
+              <h2>{project.name}</h2>
+              <p>{project.description}</p>
+              <p className="meta">
+                {project.role}. {project.tech}
+              </p>
+              <div className="row">
+                <a className="button solid" href={project.link} target="_blank" rel="noopener noreferrer">
+                  {project.action}
+                </a>
+              </div>
+            </div>
+          </section>
+        ))}
+
+        <section id="tentang">
+          <div>
+            <h2>Dari server ke aplikasi</h2>
+            <p>
+              Berangkat dari dunia infrastruktur jaringan yang kompleks, saya menemukan hasrat baru di ranah full-stack web development.
+              Kini saya menggabungkan disiplin keandalan server dengan kreativitas pengembangan web interaktif.
+            </p>
+            <p>Di sela menangani server produksi, saya menjajaki beasiswa React Developer.</p>
+            <dl className="stats">
+              {STATS.map(([value, name]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <ul className="list plain">
+              {EDUCATION.map(({ degree, school, period }) => (
+                <li key={degree}>
+                  <strong>{degree}</strong>
+                  <span>{period}</span>
+                  <span>{school}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <Contact lines={lines} setLines={setLines} />
+      </main>
+      <footer>© 2026 Rizky Ferdiansyah</footer>
+    </>
+  );
+}

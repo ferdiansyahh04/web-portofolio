@@ -1,37 +1,528 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --bg-primary: #0a0a0a;
-    --text-primary: #fafafa;
-    --accent: #ccff00;
-    --accent-alt: #00e5ff;
+:root {
+  color-scheme: light;
+  --bg: #c9f227;
+  --ink: #11140a;
+  --soft: #38430c;
+  --plate: #11140a;
+  --on-plate: #f4ffd0;
+  --hot: #ff4318;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #0c0f0a;
+  --ink: #eef5d8;
+  --soft: #a9b58a;
+  --plate: #c9f227;
+  --on-plate: #11140a;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.5 Archivo, "Arial Narrow", Arial, sans-serif;
+  overflow-x: clip;
+  transition: background 0.5s, color 0.5s;
+}
+
+::selection {
+  background: var(--hot);
+  color: #11140a;
+}
+
+:focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 3px;
+}
+
+/* ---------- header ---------- */
+
+header {
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 10px max(5vw, 16px);
+  /* Not fully opaque on purpose: behind an opaque bar Chromium crops the canvas at the wrong end. */
+  background: color-mix(in srgb, var(--bg) 99%, transparent);
+  transition: background 0.5s;
+}
+
+header a {
+  font-weight: 600;
+  padding: 11px 0;
+}
+
+header a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+header .brand {
+  font-stretch: 125%;
+  font-weight: 800;
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+nav {
+  display: flex;
+  gap: 22px;
+}
+
+.button.menu {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .button.menu {
+    display: block;
+    order: 1;
   }
-  
-  body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: 'Inter', system-ui, sans-serif;
-    margin: 0;
-    overflow-x: hidden;
+
+  nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    gap: 0;
+    padding: 4px max(5vw, 16px) 16px;
+    background: var(--bg);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  nav.open {
+    display: flex;
   }
 }
 
-/* Custom scrollbar for chat & terminal */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+/* ---------- controls ---------- */
+
+.button {
+  display: inline-block;
+  min-height: 46px;
+  padding: 11px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+
+.button.solid {
+  background: var(--plate);
+  border-color: var(--plate);
+  color: var(--on-plate);
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .button:not(:disabled):hover {
+    background: var(--hot);
+    border-color: var(--hot);
+    color: #11140a;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* ---------- 3D room ---------- */
+
+.room {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.room.ready {
+  opacity: 1;
+}
+
+.room canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.room .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 3px 8px 4px;
   border-radius: 3px;
+  background: var(--plate);
+  color: var(--on-plate);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(204, 255, 0, 0.3);
+
+.room .tag.hit {
+  background: var(--hot);
+  color: #11140a;
 }
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+
+.room-status {
+  position: fixed;
+  left: 71%;
+  top: 48%;
+  width: max-content;
+  max-width: 20em;
+  transform: translate(-50%, -50%);
+  color: var(--soft);
+  font-weight: 600;
+}
+
+/* ---------- sections ---------- */
+
+main {
+  position: relative;
+  z-index: 2;
+  pointer-events: none; /* clicks beside the text reach the cables */
+}
+
+main > section {
+  min-height: 118vh;
+  display: flex;
+  align-items: center;
+  padding: 90px max(5vw, 16px);
+}
+
+main > section > div {
+  width: min(38vw, 540px);
+  pointer-events: auto;
+}
+
+h1,
+h2 {
+  margin-bottom: 18px;
+  font-weight: 850;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(38px, 5.4vw, 82px);
+}
+
+h2 {
+  font-size: clamp(32px, 3.9vw, 58px);
+}
+
+main p {
+  max-width: 34em;
+  margin-bottom: 16px;
+}
+
+.role {
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--soft);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.path li:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 3px;
+  margin: 0 9px;
+  background: var(--hot);
+  vertical-align: middle;
+}
+
+.status {
+  min-height: 3em;
+  color: var(--soft);
+}
+
+/* rows for jobs, skills and education */
+.list {
+  border-top: 2px solid var(--ink);
+}
+
+.list > li {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.list button,
+.list.plain > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  width: 100%;
+  padding: 11px 0;
+  text-align: left;
+}
+
+.list button {
+  cursor: pointer;
+}
+
+.list strong {
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.list span {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.list .full {
+  grid-column: 1 / -1;
+}
+
+.list .open strong,
+.list button:hover strong {
+  text-decoration: underline;
+  text-decoration-color: var(--hot);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 5px;
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s;
+}
+
+.open > .fold {
+  grid-template-rows: 1fr;
+}
+
+.fold > div {
+  overflow: hidden;
+}
+
+.fold p {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.fold .meta {
+  padding-bottom: 8px;
+  font-size: 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 24px;
+  margin-bottom: 20px;
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.stats dd {
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 21px;
+}
+
+.mail {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- terminal ---------- */
+
+.terminal {
+  margin-top: 28px;
+  padding: 14px 16px 8px;
+  border-radius: 4px;
+  background: #0c0f0a;
+  color: #c9f227;
+  font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+
+:root.dark .terminal {
+  background: #1a2013;
+}
+
+.terminal label {
+  display: block;
+  margin-bottom: 10px;
+  color: #eef5d8;
+  font: 600 16px/1.4 Archivo, Arial, sans-serif;
+}
+
+.terminal .log {
+  max-height: 150px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal .input,
+.terminal .prompt {
+  color: #eef5d8;
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompt input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  background: transparent;
+  font-size: 16px; /* smaller makes iOS zoom in on focus */
+  outline: none;
+}
+
+.prompt:focus-within {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.prompt input::placeholder {
+  color: #a9b58a;
+}
+
+.prompt button {
+  min-height: 46px;
+  padding: 0 4px;
+  font: 700 15px Archivo, Arial, sans-serif;
+  color: #c9f227;
+  cursor: pointer;
+}
+
+.prompt button:hover {
+  text-decoration: underline;
+}
+
+footer {
+  position: relative;
+  z-index: 2;
+  padding: 20px max(5vw, 16px);
+  background: rgb(17 20 10 / 0.99);
+  color: #eef5d8;
+  font-size: 15px;
+}
+
+/* ---------- small screens: the room on top, the text on a sheet below ---------- */
+
+
+@media (max-width: 860px) {
+  body {
+    font-size: 16px;
+  }
+
+  header {
+    gap: 10px;
+    padding: 8px 16px;
+  }
+
+  main > section {
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 50svh 0 0;
+  }
+
+  main > section > div {
+    width: 100%;
+    min-height: 50svh;
+    padding: 20px 16px 28px;
+    background: var(--bg);
+    border-top: 2px solid var(--ink);
+    transition: background 0.5s;
+  }
+
+  h1,
+  h2 {
+    margin-bottom: 12px;
+  }
+
+  main p {
+    max-width: 38em;
+    margin-bottom: 12px;
+  }
+
+  .row {
+    margin-top: 16px;
+  }
+
+  .status {
+    min-height: 4.5em;
+  }
+
+  .room-status {
+    left: 50%;
+    top: 28%;
+    max-width: 80vw;
+  }
+}
+
+@media (max-width: 480px) {
+  header .brand span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
 }
