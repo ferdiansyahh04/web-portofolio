@@ -6,7 +6,9 @@ export default function Skills({ skill, onPick, onHover }) {
     <section id="keahlian">
       <div>
         <h2>Isi raknya</h2>
-        <p>Semua ini saya pakai di lingkungan produksi. Pilih satu untuk menarik unitnya keluar.</p>
+        <p>
+          Jaringan, keamanan, dan pemantauan sudah saya jalani di lingkungan produksi. Pilih satu keahlian untuk menarik unitnya keluar.
+        </p>
         <ul className="list">
           {SKILLS.map(({ name, unit, items }) => (
             <li key={unit} className={skill === unit ? 'open' : undefined} onPointerEnter={() => onHover(unit)} onPointerLeave={() => onHover(null)}>
