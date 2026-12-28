@@ -112,7 +112,7 @@ export const STATS = [
   ['99.9%', 'uptime'],
   ['50+', 'server dikelola'],
   ['12+', 'proyek selesai'],
-  ['6+', 'tahun pengalaman'],
+  ['7+', 'tahun pengalaman'],
 ];
 
 export const EDUCATION = [
