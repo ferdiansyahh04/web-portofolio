@@ -26,7 +26,7 @@ export const SKILL_NODE = 2; // the rack whose units slide out in the skills sec
 const HOT = '#ff4318';
 const INK = '#11140a';
 const LED_COLORS = [new THREE.Color('#1a1f14'), new THREE.Color(HOT), new THREE.Color('#e2ff5c')];
-const IDLE_CABLE = [new THREE.Color('#6f8a08'), new THREE.Color('#39452a')];
+const IDLE_CABLE = [new THREE.Color('#5f6b52'), new THREE.Color('#39452a')];
 const FONT = 'Archivo, Arial, sans-serif';
 
 // Where the cables of a node end: on top of a rack, or at the right edge of the desk.

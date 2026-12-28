@@ -54,7 +54,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0f0a' : '#c9f227');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0f0a' : '#e2e6dc');
   }, [dark]);
 
   const sceneState = useMemo(

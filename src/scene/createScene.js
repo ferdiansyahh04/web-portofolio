@@ -4,10 +4,30 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import kitUrl from '../assets/server-room.glb?url';
 import { PROJECTS } from '../content';
 import { NAMES, NODES } from '../network';
+import { buildShell } from './shell';
 import { PROJECT_Y, SKILL_NODE, buildRoom, clamp, smooth } from './room';
 
-const DAY = { background: new THREE.Color('#c9f227'), tiles: new THREE.Color('#a9cf12'), sky: 0.9, sun: 3.4, reflections: 0.9 };
-const NIGHT = { background: new THREE.Color('#0c0f0a'), tiles: new THREE.Color('#1c2415'), sky: 0.1, sun: 0.25, reflections: 0.12 };
+// The room with the lights on and off. `background` must match --bg in index.css.
+const DAY = {
+  background: new THREE.Color('#e2e6dc'),
+  floor: new THREE.Color('#b9beb1'),
+  platform: new THREE.Color('#b5dc12'),
+  wall: new THREE.Color('#c6cbbf'),
+  strip: new THREE.Color('#c9f227'),
+  sky: 0.9,
+  sun: 2.7,
+  reflections: 0.95,
+};
+const NIGHT = {
+  background: new THREE.Color('#0c0f0a'),
+  floor: new THREE.Color('#1f251b'),
+  platform: new THREE.Color('#33440f'),
+  wall: new THREE.Color('#1a2016'),
+  strip: new THREE.Color('#c9f227'),
+  sky: 0.14,
+  sun: 0.34,
+  reflections: 0.14,
+};
 
 /* One camera station per <section>, in page order: what to look at, the direction
    towards the camera, the size (width × height) to keep in frame, and where the
@@ -36,12 +56,12 @@ const LAPTOP_STATION = STATIONS.length - 1;
 // Light panels that are only ever seen as reflections on the racks.
 function studioReflections(renderer) {
   const studio = new THREE.Scene();
-  studio.background = new THREE.Color('#5b6a22');
+  studio.background = new THREE.Color('#70766a');
   [
     ['#ffffff', 9, 7, 3, -4, 6, 5],
     ['#f7ffd8', 5, 2, 7, 8, 2, 2],
-    ['#d9ff4a', 3, 9, 2, 0, 1, -8],
-    ['#c9f227', 1.2, 14, 14, 0, -6, 0],
+    ['#eef2e4', 3, 9, 2, 0, 1, -8],
+    ['#c9f227', 0.7, 14, 14, 0, -6, 0], // the platform, seen from below
   ].forEach(([color, power, width, height, x, y, z]) => {
     const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide });
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
@@ -95,7 +115,7 @@ export async function createScene(host, { onToggleLink, signal }) {
   scene.environment = studioReflections(renderer);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 120);
 
-  const sky = new THREE.HemisphereLight('#ffffff', '#b8d63c', 1);
+  const sky = new THREE.HemisphereLight('#ffffff', '#c3ccb0', 1);
   const sun = new THREE.DirectionalLight('#fff8e0', 3);
   sun.position.set(-7, 13, 9);
   sun.castShadow = true;
@@ -107,14 +127,7 @@ export async function createScene(host, { onToggleLink, signal }) {
   const glow = new THREE.PointLight('#d8ff5a', 0, 7, 1.6); // rides along with the traffic at night
   scene.add(sky, sun, glow);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.ShadowMaterial({ color: '#2c3a00', opacity: 0.5 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  const tiles = new THREE.GridHelper(96, 80, '#ffffff', '#ffffff');
-  tiles.material.vertexColors = false;
-  tiles.position.y = -0.004;
-  scene.add(tiles, floor);
-
+  const shell = buildShell(scene, DAY, NIGHT);
   const room = buildRoom(scene, kit);
   const packets = Array.from({ length: 14 }, () => {
     const packet = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), new THREE.MeshBasicMaterial({ color: '#ff4318' }));
@@ -296,7 +309,7 @@ export async function createScene(host, { onToggleLink, signal }) {
     night += ((state.dark ? 1 : 0) - night) * approach(7);
     scene.background.lerpColors(DAY.background, NIGHT.background, night);
     scene.fog.color.copy(scene.background);
-    tiles.material.color.lerpColors(DAY.tiles, NIGHT.tiles, night);
+    shell.setNight(night);
     sky.intensity = mix(DAY.sky, NIGHT.sky, night);
     sun.intensity = mix(DAY.sun, NIGHT.sun, night);
     scene.environmentIntensity = mix(DAY.reflections, NIGHT.reflections, night);
