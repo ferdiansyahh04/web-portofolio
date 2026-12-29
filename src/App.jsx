@@ -127,7 +127,7 @@ export default function App() {
               Berangkat dari dunia infrastruktur jaringan yang kompleks, saya menemukan hasrat baru di ranah full-stack web development.
               Kini saya menggabungkan disiplin keandalan server dengan kreativitas pengembangan web interaktif.
             </p>
-            <p>Di sela menangani server produksi, saya menjajaki beasiswa React Developer.</p>
+            <p>Di sela menangani server produksi, saya membangun aplikasi web seperti black.store69 dan Posiva.</p>
             <dl className="stats">
               {STATS.map(([value, name]) => (
                 <div key={name}>
