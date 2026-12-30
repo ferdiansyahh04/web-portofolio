@@ -61,10 +61,11 @@ export const JOBS = [
 // `unit` is the kind of rack unit that slides out while the skill is active.
 export const SKILLS = [
   { name: 'Jaringan', unit: 'patch', items: 'Mikrotik (OSPF, VLAN, VPN/IPsec, failover, load balancing), switch Cisco, HP, Aruba, Alcatel' },
-  { name: 'Infrastruktur', unit: 'server', items: 'Proxmox VE, Linux, NGINX' },
+  { name: 'Infrastruktur', unit: 'ups', items: 'Proxmox VE, Linux, NGINX' },
   { name: 'Keamanan', unit: 'bezel', items: 'Firewall Fortigate' },
   { name: 'Pemantauan', unit: 'switch', items: 'Zabbix, LibreNMS, MRTG, Cacti' },
   { name: 'Basis data', unit: 'storage', items: 'MySQL, MariaDB, MongoDB' },
+  { name: 'Web dan aplikasi', unit: 'server', items: 'React, Next.js, TypeScript, Express, PHP (CodeIgniter), Java' },
 ];
 
 export const PROJECTS = [

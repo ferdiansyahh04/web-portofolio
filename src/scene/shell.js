@@ -85,8 +85,8 @@ export function buildShell(scene, day, night) {
 
   const wallMap = wallTexture();
   wallMap.repeat.set(100 / 2.4, 1);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(100, 9), surface({ map: wallMap, roughness: 0.9 }));
-  wall.position.set(0, 4.5 + FLOOR_Y, -9.5);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(100, 18), surface({ map: wallMap, roughness: 0.9 }));
+  wall.position.set(0, 9 + FLOOR_Y, -9.5);
   const strip = new THREE.Mesh(new THREE.BoxGeometry(100, 0.16, 0.08), new THREE.MeshBasicMaterial());
   strip.position.set(0, 3.1, -9.44);
   const skirting = new THREE.Mesh(new THREE.BoxGeometry(100, 0.24, 0.1), wall.material);
