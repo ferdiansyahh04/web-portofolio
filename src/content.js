@@ -85,8 +85,8 @@ export const PROJECTS = [
     role: 'Fullstack Developer',
     tech: 'React, Express, Prisma, Vite UI, Docker',
     description: 'Kasir dan stok barang berbasis web untuk toko komputer, aksesori, ponsel, sampai minimarket.',
-    link: 'https://posiva.my.id/login',
-    action: 'Buka Posiva',
+    link: 'https://github.com/ferdiansyahh04/web-stock-kasir',
+    action: 'Lihat kode Posiva',
   },
   {
     name: 'Sport Booking',
@@ -104,8 +104,8 @@ export const PROJECTS = [
     role: 'Fullstack Developer',
     tech: 'CodeIgniter 4, MySQL, Bootstrap 5, PHP',
     description: 'Toko perlengkapan gaming dengan stok real-time, dasbor admin, login dua langkah (2FA), dan checkout yang ringkas.',
-    link: 'https://nexgear.my.id',
-    action: 'Buka NexGear',
+    link: 'https://github.com/ferdiansyahh04/nexgear-my-id',
+    action: 'Lihat kode NexGear',
   },
 ];
 
