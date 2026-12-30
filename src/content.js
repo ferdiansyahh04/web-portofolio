@@ -85,8 +85,8 @@ export const PROJECTS = [
     role: 'Fullstack Developer',
     tech: 'React, Express, Prisma, Vite UI, Docker',
     description: 'Kasir dan stok barang berbasis web untuk toko komputer, aksesori, ponsel, sampai minimarket.',
-    link: 'https://posiva.my.id/login',
-    action: 'Buka Posiva',
+    link: 'https://github.com/ferdiansyahh04/web-stock-kasir',
+    action: 'Lihat kode Posiva',
   },
   {
     name: 'Sport Booking',
